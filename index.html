@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Stick Duel</title>
+    <meta
+      name="description"
+      content="A fast 2-player local 2D stick man fighting game with jump and dash-punch controls for touch screens and keyboards."
+    />
+    <meta property="og:title" content="Stick Duel" />
+    <meta
+      property="og:description"
+      content="A fast 2-player local 2D stick man fighting game with jump and dash-punch controls for touch screens and keyboards."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1E293B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Stick Duel" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./game.js"></script>
+  </head>
+  <body>
+    <main class="game-shell" id="game-shell">
+      <canvas id="game-canvas" aria-label="Stick Duel fighting arena"></canvas>
+
+      <div id="offline-banner" class="offline-banner hidden" role="status">
+        Offline — playing from cached files
+      </div>
+
+      <!-- Active match HUD -->
+      <header id="hud" class="hud hidden" aria-label="Match scoreboard">
+        <div class="fighter-hud fighter-hud-p1">
+          <div class="fighter-meta">
+            <span class="fighter-name fighter-name-p1">Player 1</span>
+            <span class="fighter-hp" id="p1-hp-text" aria-live="off">100 HP</span>
+          </div>
+          <div
+            class="health-track health-track-p1"
+            role="progressbar"
+            aria-label="Player 1 health"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            id="p1-hp-track"
+          >
+            <div class="health-trail" id="p1-hp-trail"></div>
+            <div class="health-fill health-fill-p1" id="p1-hp-fill"></div>
+          </div>
+          <div class="round-marks" id="p1-rounds" aria-label="Player 1 rounds won: 0 of 2">
+            <span class="round-mark" data-index="0"></span>
+            <span class="round-mark" data-index="1"></span>
+            <span class="round-caption">Best of 3</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="round-label" id="round-label">Round 1</div>
+          <div class="hud-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="hud-pause-btn"
+              aria-label="Pause match"
+              title="Pause (P)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+                <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              data-mute-toggle
+              aria-label="Mute sound"
+              aria-pressed="false"
+              title="Mute sound (M)"
+            >
+              <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9.5h4.2L13 5.5v13l-4.8-4H4z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M16.3 8.8a4.5 4.5 0 0 1 0 6.4M18.8 6.3a8 8 0 0 1 0 11.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="icon-sound-off hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9.5h4.2L13 5.5v13l-4.8-4H4z"
+                  fill="currentColor"
+                />
+                <path
+                  d="M16.5 9.2l4.6 5.6M21.1 9.2l-4.6 5.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              data-fullscreen-toggle
+              aria-label="Enter fullscreen"
+              title="Fullscreen"
+            >
+              <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="fighter-hud fighter-hud-p2">
+          <div class="fighter-meta fighter-meta-right">
+            <span class="fighter-hp" id="p2-hp-text" aria-live="off">100 HP</span>
+            <span class="fighter-name fighter-name-p2">Player 2</span>
+          </div>
+          <div
+            class="health-track health-track-p2"
+            role="progressbar"
+            aria-label="Player 2 health"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+            id="p2-hp-track"
+          >
+            <div class="health-trail" id="p2-hp-trail"></div>
+            <div class="health-fill health-fill-p2" id="p2-hp-fill"></div>
+          </div>
+          <div
+            class="round-marks round-marks-right"
+            id="p2-rounds"
+            aria-label="Player 2 rounds won: 0 of 2"
+          >
+            <span class="round-caption">First to 2</span>
+            <span class="round-mark" data-index="0"></span>
+            <span class="round-mark" data-index="1"></span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Round callout banner -->
+      <div id="banner" class="banner hidden" aria-live="assertive">
+        <div class="banner-title" id="banner-title">Round 1</div>
+        <div class="banner-sub" id="banner-sub"></div>
+      </div>
+
+      <!-- Multi-touch bottom deck controls -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch fight controls">
+        <div class="control-group control-group-p1" aria-label="Player 1 controls">
+          <button
+            type="button"
+            class="pad-btn pad-p1 pad-jump"
+            data-player="0"
+            data-action="jump"
+            aria-label="Player 1 jump"
+          >
+            <span class="pad-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 19V6M6.5 11.5L12 6l5.5 5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="pad-label">Jump</span>
+            <span class="pad-key" aria-hidden="true">W</span>
+          </button>
+
+          <button
+            type="button"
+            class="pad-btn pad-p1 pad-punch"
+            data-player="0"
+            data-action="punch"
+            aria-label="Player 1 punch"
+          >
+            <span class="pad-cooldown" id="p1-cooldown" aria-hidden="true"></span>
+            <span class="pad-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M3 12h11M11 7.5L16 12l-5 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="19" cy="12" r="2.7" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="pad-label">Punch</span>
+            <span class="pad-key" aria-hidden="true">S</span>
+          </button>
+        </div>
+
+        <div class="control-group control-group-p2" aria-label="Player 2 controls">
+          <button
+            type="button"
+            class="pad-btn pad-p2 pad-punch"
+            data-player="1"
+            data-action="punch"
+            aria-label="Player 2 punch"
+          >
+            <span class="pad-cooldown" id="p2-cooldown" aria-hidden="true"></span>
+            <span class="pad-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M21 12H10M13 7.5L8 12l5 4.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="5" cy="12" r="2.7" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="pad-label">Punch</span>
+            <span class="pad-key" aria-hidden="true">↓</span>
+          </button>
+
+          <button
+            type="button"
+            class="pad-btn pad-p2 pad-jump"
+            data-player="1"
+            data-action="jump"
+            aria-label="Player 2 jump"
+          >
+            <span class="pad-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M12 19V6M6.5 11.5L12 6l5.5 5.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <span class="pad-label">Jump</span>
+            <span class="pad-key" aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Start / Title Screen -->
+      <section id="title-screen" class="overlay title-screen" aria-label="Stick Duel start screen">
+        <div class="title-tools">
+          <button type="button" class="install-btn hidden" id="install-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Install app</span>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            data-mute-toggle
+            aria-label="Mute sound"
+            aria-pressed="false"
+            title="Mute sound (M)"
+          >
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h4.2L13 5.5v13l-4.8-4H4z" fill="currentColor" />
+              <path
+                d="M16.3 8.8a4.5 4.5 0 0 1 0 6.4M18.8 6.3a8 8 0 0 1 0 11.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-sound-off hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h4.2L13 5.5v13l-4.8-4H4z" fill="currentColor" />
+              <path
+                d="M16.5 9.2l4.6 5.6M21.1 9.2l-4.6 5.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            data-fullscreen-toggle
+            aria-label="Enter fullscreen"
+            title="Fullscreen"
+          >
+            <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="title-hero">
+          <h1 class="sr-only">Stick Duel</h1>
+          <svg
+            class="title-lockup"
+            viewBox="0 0 680 132"
+            role="img"
+            aria-label="Stick Duel"
+          >
+            <polygon points="338,10 356,10 326,122 308,122" fill="#1D63ED" />
+            <polygon points="362,10 380,10 350,122 332,122" fill="#E52E38" />
+            <polygon
+              points="344,38 350,58 370,64 350,70 344,90 338,70 318,64 338,58"
+              fill="#F59E0B"
+            />
+            <polygon
+              points="344,50 347,61 358,64 347,67 344,78 341,67 330,64 341,61"
+              fill="#FFFBEB"
+            />
+            <text
+              x="298"
+              y="98"
+              text-anchor="end"
+              font-family="'Barlow Condensed', 'Arial Narrow', Impact, sans-serif"
+              font-size="96"
+              font-weight="800"
+              font-style="italic"
+              letter-spacing="1"
+              fill="#0F172A"
+            >STICK</text>
+            <text
+              x="386"
+              y="98"
+              text-anchor="start"
+              font-family="'Barlow Condensed', 'Arial Narrow', Impact, sans-serif"
+              font-size="96"
+              font-weight="800"
+              font-style="italic"
+              letter-spacing="1"
+              fill="#0F172A"
+            >DUEL</text>
+            <rect x="78" y="112" width="214" height="6" rx="3" fill="#1D63ED" />
+            <rect x="386" y="112" width="214" height="6" rx="3" fill="#E52E38" />
+          </svg>
+
+          <p class="how-to-play">
+            Fighters auto-walk and face each other. Tap Jump to dodge and Punch to dash-strike — best of 3 rounds.
+          </p>
+
+          <button type="button" class="primary-btn" id="play-btn">Play</button>
+
+          <p class="control-hint">
+            <span class="hint-p1">P1</span> W Jump · S Punch
+            <span class="hint-sep" aria-hidden="true">/</span>
+            <span class="hint-p2">P2</span> ↑ Jump · ↓ Punch
+            <span class="hint-sep" aria-hidden="true">/</span>
+            Touch pads in match
+          </p>
+        </div>
+      </section>
+
+      <!-- Pause modal -->
+      <section
+        id="pause-screen"
+        class="overlay modal-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pause-title"
+      >
+        <div class="modal-card">
+          <h2 class="modal-title" id="pause-title">Paused</h2>
+          <p class="modal-subtitle">Ready to jump back into the duel?</p>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="resume-btn">Resume</button>
+            <div class="modal-secondary-row">
+              <button type="button" class="ghost-btn" id="pause-restart-btn">Restart</button>
+              <button type="button" class="ghost-btn" id="pause-title-btn">Title screen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Match victory modal -->
+      <section
+        id="gameover-screen"
+        class="overlay modal-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="winner-title"
+      >
+        <div class="modal-card modal-card-winner" id="winner-card">
+          <div class="winner-bar" id="winner-bar" aria-hidden="true"></div>
+          <h2 class="modal-title winner-title" id="winner-title">Player 1 Wins</h2>
+          <p class="winner-score" id="winner-score">2 – 0</p>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="rematch-btn">Rematch</button>
+            <button type="button" class="ghost-btn" id="winner-title-btn">Title screen</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- iOS Safari manual install modal -->
+      <section
+        id="ios-install-modal"
+        class="overlay modal-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ios-install-title"
+      >
+        <div class="modal-card">
+          <h2 class="modal-title" id="ios-install-title">Install Stick Duel</h2>
+          <ol class="ios-steps">
+            <li>Tap the <strong>Share</strong> icon in Safari’s toolbar.</li>
+            <li>Scroll down and choose <strong>Add to Home Screen</strong>.</li>
+          </ol>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="ios-install-close">Done</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Portrait orientation lock notice -->
+      <section id="rotate-screen" class="rotate-screen" aria-live="polite">
+        <svg class="rotate-icon" viewBox="0 0 88 88" aria-hidden="true">
+          <rect
+            x="24"
+            y="14"
+            width="40"
+            height="60"
+            rx="7"
+            fill="none"
+            stroke="#F8FAFC"
+            stroke-width="3.5"
+          />
+          <circle cx="44" cy="64" r="2.5" fill="#F8FAFC" />
+          <path
+            d="M72 30a28 28 0 0 1 2 22M67 48l7 5 5-7"
+            fill="none"
+            stroke="#60A5FA"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <h2 class="rotate-title">Rotate to landscape</h2>
+        <p class="rotate-text">Turn your device sideways so both players can play side by side.</p>
+      </section>
+    </main>
+  </body>
+</html>

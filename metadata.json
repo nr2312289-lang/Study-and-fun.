@@ -1,0 +1,6 @@
+{
+  "name": "Stick Duel",
+  "description": "A fast 2-player local 2D stick man fighting game with jump and dash-punch controls for touch screens and keyboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
